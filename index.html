@@ -1,88 +1,115 @@
-<!DOCTYPE html>in
+<!DOCTYPE html>
+
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<title>ToDoアラームアプリ</title>
+<title>電卓</title>
+<style>
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background: #f0f0f0;
+  font-family: sans-serif;
+}
+
+.calculator {
+background: #222;
+padding: 15px;
+border-radius: 10px;
+width: 280px;
+}
+
+#display {
+width: 100%;
+height: 60px;
+font-size: 24px;
+text-align: right;
+margin-bottom: 10px;
+padding: 10px;
+}
+
+button {
+width: 60px;
+height: 60px;
+margin: 3px;
+font-size: 18px;
+border: none;
+border-radius: 8px;
+}
+
+.operator { background: #ff9500; color: white; }
+.equal { background: #34c759; color: white; }
+.clear { background: #ff3b30; color: white; }
+
+.row {
+display: flex;
+} </style>
+
 </head>
 <body>
 
-<h2>📝 ToDoアラーム</h2>
+<div class="calculator">
+  <input type="text" id="display" value="0" disabled>
 
-<input type="text" id="task" placeholder="やること">
-<input type="time" id="time">
-<button onclick="addTask()">追加</button>
+  <div class="row">
+    <button class="clear" onclick="clearDisplay()">C</button>
+    <button class="operator" onclick="append('/')">÷</button>
+    <button class="operator" onclick="append('*')">×</button>
+    <button class="operator" onclick="append('-')">-</button>
+  </div>
 
-<ul id="list"></ul>
+  <div class="row">
+    <button onclick="append('7')">7</button>
+    <button onclick="append('8')">8</button>
+    <button onclick="append('9')">9</button>
+    <button class="operator" onclick="append('+')">+</button>
+  </div>
 
-<audio id="alarmSound">
-  <source src="https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3">
-</audio>
+  <div class="row">
+    <button onclick="append('4')">4</button>
+    <button onclick="append('5')">5</button>
+    <button onclick="append('6')">6</button>
+    <button class="equal" onclick="calculate()">=</button>
+  </div>
+
+  <div class="row">
+    <button onclick="append('1')">1</button>
+    <button onclick="append('2')">2</button>
+    <button onclick="append('3')">3</button>
+  </div>
+
+  <div class="row">
+    <button onclick="append('0')">0</button>
+    <button onclick="append('.')">.</button>
+  </div>
+</div>
 
 <script>
-let tasks = [];
+let display = document.getElementById("display");
 
-// 通知許可
-if (Notification.permission !== "granted") {
-    Notification.requestPermission();
+// 数字入力
+function append(value) {
+  if (display.value === "0") {
+    display.value = value;
+  } else {
+    display.value += value;
+  }
 }
 
-function addTask() {
-    let taskText = document.getElementById("task").value;
-    let taskTime = document.getElementById("time").value;
-
-    if (!taskText || !taskTime) {
-        alert("入力してください！");
-        return;
-    }
-
-    let task = {
-        text: taskText,
-        time: taskTime,
-        done: false
-    };
-
-    tasks.push(task);
-    render();
+// クリア
+function clearDisplay() {
+  display.value = "0";
 }
 
-function render() {
-    let list = document.getElementById("list");
-    list.innerHTML = "";
-
-    tasks.forEach((t, i) => {
-        let li = document.createElement("li");
-        li.textContent = t.time + " - " + t.text;
-        list.appendChild(li);
-    });
-}
-
-// 毎秒チェック
-setInterval(() => {
-    let now = new Date();
-    let currentTime =
-        String(now.getHours()).padStart(2, '0') + ":" +
-        String(now.getMinutes()).padStart(2, '0');
-
-    tasks.forEach(task => {
-        if (!task.done && task.time === currentTime) {
-            notify(task.text);
-            task.done = true;
-        }
-    });
-}, 1000);
-
-function notify(text) {
-    // 音再生
-    document.getElementById("alarmSound").play();
-
-    // 通知
-    if (Notification.permission === "granted") {
-        new Notification("⏰ ToDoアラーム", {
-            body: text
-        });
-    } else {
-        alert("時間です: " + text);
-    }
+// 計算
+function calculate() {
+  try {
+    display.value = eval(display.value);
+  } catch {
+    alert("計算エラー");
+  }
 }
 </script>
 
