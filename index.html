@@ -1,0 +1,90 @@
+<!DOCTYPE html>in
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>ToDoアラームアプリ</title>
+</head>
+<body>
+
+<h2>📝 ToDoアラーム</h2>
+
+<input type="text" id="task" placeholder="やること">
+<input type="time" id="time">
+<button onclick="addTask()">追加</button>
+
+<ul id="list"></ul>
+
+<audio id="alarmSound">
+  <source src="https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3">
+</audio>
+
+<script>
+let tasks = [];
+
+// 通知許可
+if (Notification.permission !== "granted") {
+    Notification.requestPermission();
+}
+
+function addTask() {
+    let taskText = document.getElementById("task").value;
+    let taskTime = document.getElementById("time").value;
+
+    if (!taskText || !taskTime) {
+        alert("入力してください！");
+        return;
+    }
+
+    let task = {
+        text: taskText,
+        time: taskTime,
+        done: false
+    };
+
+    tasks.push(task);
+    render();
+}
+
+function render() {
+    let list = document.getElementById("list");
+    list.innerHTML = "";
+
+    tasks.forEach((t, i) => {
+        let li = document.createElement("li");
+        li.textContent = t.time + " - " + t.text;
+        list.appendChild(li);
+    });
+}
+
+// 毎秒チェック
+setInterval(() => {
+    let now = new Date();
+    let currentTime =
+        String(now.getHours()).padStart(2, '0') + ":" +
+        String(now.getMinutes()).padStart(2, '0');
+
+    tasks.forEach(task => {
+        if (!task.done && task.time === currentTime) {
+            notify(task.text);
+            task.done = true;
+        }
+    });
+}, 1000);
+
+function notify(text) {
+    // 音再生
+    document.getElementById("alarmSound").play();
+
+    // 通知
+    if (Notification.permission === "granted") {
+        new Notification("⏰ ToDoアラーム", {
+            body: text
+        });
+    } else {
+        alert("時間です: " + text);
+    }
+}
+</script>
+
+</body>
+</html>
